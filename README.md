@@ -2,7 +2,7 @@
 
 An interactive **classification model comparison platform**, initially focused on telecom customer churn.
 
-**Current milestone: Django REST API foundation and ML baseline (TG-01–TG-06).** The curated dataset catalog, loader, exploratory statistics, preprocessing builder, stratified split and five classifier definitions are implemented. Model training, evaluation, prediction and the React frontend are still pending.
+**Current milestone: Django REST API foundation and ML baseline (TG-01–TG-08).** The curated dataset catalog, loader, exploratory statistics, preprocessing builder, stratified split, five classifier definitions and stratified 5-fold cross-validation and hyperparameter tuning are implemented. Model training, evaluation, prediction and the React frontend are still pending.
 
 ## Project decisions
 
@@ -26,7 +26,8 @@ An interactive **classification model comparison platform**, initially focused o
 | TG-05 — Stratified train/test split | Implemented |
 | TG-06 — Five classifier definitions | Implemented |
 | Training pipelines | Pending |
-| Cross-validation and hyperparameter tuning | Pending |
+| TG-07 — Stratified 5-fold cross-validation | Implemented |
+| TG-08 — Hyperparameter tuning | Implemented |
 | Evaluation and feature importance | Pending |
 | Model persistence and prediction | Pending |
 | React frontend and online deployment | Pending |
@@ -70,6 +71,8 @@ The bundled CSV is located at `backend/data/curated/telco_churn.csv`. The idempo
    - Categorical features: most-frequent imputation and OneHotEncoder with unknown-category handling.
 4. `split_dataset` partitions raw features and targets together into stratified 70/30 train/test sets with seed 42.
 5. `build_model` creates a fresh classifier for a supported algorithm key. It does not train the model.
+6. `cross_validate_algorithms` runs stratified 5-fold CV on the training split only and reports the mean and standard deviation of accuracy and F1 for each classifier.
+7. `tune_algorithms` searches the best parameters of each classifier (GridSearchCV or RandomizedSearchCV) with the same 5-fold CV on the training split, choosing by F1.
 
 See the [ML engine README](backend/ml_engine/README.md) for usage and remaining work.
 
