@@ -2,7 +2,7 @@
 
 An interactive **classification model comparison platform**, initially focused on telecom customer churn.
 
-**Current milestone: Django REST API foundation and initial ML data preparation (TG-01–TG-04).** The curated dataset catalog, dataset loader, exploratory statistics and preprocessing builder are implemented. Model training, evaluation, prediction and the React frontend are still pending.
+**Current milestone: Django REST API foundation and ML baseline (TG-01–TG-06).** The curated dataset catalog, loader, exploratory statistics, preprocessing builder, stratified split and five classifier definitions are implemented. Model training, evaluation, prediction and the React frontend are still pending.
 
 ## Project decisions
 
@@ -23,8 +23,9 @@ An interactive **classification model comparison platform**, initially focused o
 | TG-02 — Dataset loading and validation | Initial implementation |
 | TG-03 — Data exploration | Initial implementation |
 | TG-04 — Preprocessing | Initial implementation |
-| Stratified train/test split | Pending |
-| Five classifiers and training pipelines | Pending |
+| TG-05 — Stratified train/test split | Implemented |
+| TG-06 — Five classifier definitions | Implemented |
+| Training pipelines | Pending |
 | Cross-validation and hyperparameter tuning | Pending |
 | Evaluation and feature importance | Pending |
 | Model persistence and prediction | Pending |
@@ -67,6 +68,8 @@ The bundled CSV is located at `backend/data/curated/telco_churn.csv`. The idempo
 3. `build_preprocessor` creates an **unfitted** scikit-learn ColumnTransformer:
    - Numerical features: median imputation and StandardScaler.
    - Categorical features: most-frequent imputation and OneHotEncoder with unknown-category handling.
+4. `split_dataset` partitions raw features and targets together into stratified 70/30 train/test sets with seed 42.
+5. `build_model` creates a fresh classifier for a supported algorithm key. It does not train the model.
 
 See the [ML engine README](backend/ml_engine/README.md) for usage and remaining work.
 
