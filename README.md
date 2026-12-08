@@ -75,6 +75,15 @@ See the [ML engine README](backend/ml_engine/README.md) for usage and remaining 
 
 When training is implemented, fit preprocessing only on training data and within each cross-validation fold by combining it with the estimator in a single pipeline. Keep the test set independent of tuning.
 
+## Interactive ML research notebooks
+
+The [notebooks directory](notebooks/README.md) provides nine independent Jupyter/Colab experiments covering the full classification workflow. They import the existing ML engine and keep research-only training, tuning and evaluation separate from the Django API. Run the notebooks to produce actual results; no outputs are precomputed.
+
+```bash
+python -m pip install -r notebooks/requirements.txt
+python -m jupyter lab
+```
+
 ## API endpoints implemented today
 
 | Method | Endpoint | Behavior |
@@ -111,6 +120,7 @@ backend/
   data/curated/                bundled datasets
   ml_engine/                   loader, exploration, preprocessing and pending ML modules
   tests/                       cross-app integration test location
+notebooks/                     interactive ML research and visualizations
 docs/
 frontend/                      planned React app
 ```
