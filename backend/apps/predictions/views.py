@@ -8,6 +8,8 @@ from ml_engine.inference import predict
 
 @api_view(["POST"])
 def prediction_create(request):
+    if not isinstance(request.data, dict):
+        return Response({"detail": "A JSON object is required."}, status=400)
     model_id = request.data.get("model_id")
     if isinstance(model_id, bool) or not isinstance(model_id, int):
         return Response({"detail": "An integer model_id is required."}, status=400)

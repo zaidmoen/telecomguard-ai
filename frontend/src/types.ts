@@ -43,7 +43,7 @@ export type Metrics = {
   train_rows: number; test_rows: number; positive_class: string;
 };
 export type Experiment = {
-  id: number; dataset: string; algorithm: ModelCode; status: "pending"|"running"|"completed"|"failed";
+  id: number; dataset: string; algorithm: ModelCode; queued: boolean; status: "pending"|"running"|"completed"|"failed";
   best_params: Record<string, unknown>; cv_results: {baseline?: CVScore; search?: SearchScore[]};
   test_results: Partial<Metrics>; error_message: string; created_at: string;
 };

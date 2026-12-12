@@ -7,6 +7,7 @@ from django.utils import timezone
 from apps.experiments.models import Experiment
 from apps.model_registry.models import SavedModel
 from ml_engine.training import train_experiment
+from ml_engine.persistence import artifact_file
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +18,7 @@ def process_next():
         return False
     if not Experiment.objects.filter(pk=run.pk, status="pending").update(status="running", started_at=timezone.now()):
         return True
+    result = None
     try:
         result = train_experiment(run.dataset.asset_path, run.dataset.target_column, run.algorithm)
         with transaction.atomic():
@@ -28,6 +30,11 @@ def process_next():
                 finished_at=timezone.now())
     except Exception:
         logger.exception("Experiment %s failed", run.pk)
+        if result is not None:
+            try:
+                artifact_file(result["artifact_path"]).unlink(missing_ok=True)
+            except OSError:
+                logger.exception("Could not remove orphan artifact")
         Experiment.objects.filter(pk=run.pk).update(
             status="failed", error_message="Training failed. Check the worker logs.",
             finished_at=timezone.now())

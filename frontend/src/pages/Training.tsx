@@ -28,7 +28,7 @@ export default function Training() {
     finally { setSubmitting(false); }
   }
   const disabled = submitting || loading || !!error || !selectedDataset || apiState !== "ready" ||
-    relevant.some(run => run.status === "pending" || run.status === "running");
+    relevant.some(run => (run.status === "pending" && run.queued) || run.status === "running");
 
   return <div className="page-enter">
     <PageHeading eyebrow="EXPERIMENT WORKSPACE" title="Training Studio"
@@ -63,7 +63,7 @@ export default function Training() {
       {!loading && !relevant.length && <p>No runs for the selected dataset.</p>}
       <div className="ml-table-wrap"><table className="ml-table"><thead><tr><th>ID</th><th>Algorithm</th><th>Status</th><th>Test F1</th></tr></thead>
       <tbody>{relevant.map(run => <tr key={run.id}><td>#{run.id}</td><td>{run.algorithm}</td>
-        <td>{run.status}{run.error_message && <small> — {run.error_message}</small>}</td>
+        <td>{run.status === "pending" ? (run.queued ? "queued" : "not submitted") : run.status}{run.error_message && <small> — {run.error_message}</small>}</td>
         <td>{run.test_results.f1?.toFixed(4) ?? "—"}</td></tr>)}</tbody></table></div>
       <Link className="text-action" to="/comparison">View model comparison</Link>
     </section>

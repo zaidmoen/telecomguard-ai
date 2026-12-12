@@ -4,6 +4,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+import csv
 import pandas as pd
 
 # Datasets live in backend/data/ (managed by the team, never uploaded by users).
@@ -29,6 +30,10 @@ def load_dataset(asset_path: str, target_column: str) -> LoadedDataset:
         raise FileNotFoundError(f"Dataset file not found: {asset_path}")
 
     # 2) Read the CSV
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        header = next(csv.reader(source), [])
+    if len(header) != len(set(header)):
+        raise ValueError("Dataset has duplicate column names.")
     df = pd.read_csv(path)
 
     # 3) Validate the schema
@@ -48,10 +53,16 @@ def load_dataset(asset_path: str, target_column: str) -> LoadedDataset:
     # Some values like TotalCharges are text with blanks, so turn them into numbers.
     for col in features.columns:
         if features[col].dtype == object:
-            converted = pd.to_numeric(features[col], errors="coerce")
-            # Only convert if the column is really numbers (blank cells become NaN)
-            if converted.notna().sum() == features[col].str.strip().ne("").sum():
+            cleaned = features[col].str.strip().replace("", float("nan"))
+            converted = pd.to_numeric(cleaned, errors="coerce")
+            # Convert only when every nonmissing value is numeric.
+            if cleaned.notna().any() and converted.notna().sum() == cleaned.notna().sum():
                 features[col] = converted
+            else:
+                features[col] = cleaned
+
+    if features.shape[1] == 0:
+        raise ValueError("Dataset has no input features.")
 
     # Turn the labels into 0 / 1. For Churn: "No" -> 0, "Yes" -> 1.
     classes = sorted(df[target_column].astype(str).unique())
