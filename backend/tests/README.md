@@ -1,3 +1,4 @@
-Cross-application integration tests will live here in a later phase.
+# Integration tests
 
-Current Phase 1 API tests are colocated with their Django apps so `python manage.py test` discovers them directly.
+Run from backend: `python manage.py test`.
+The workflow test trains a real decision tree with a small parameter grid, verifies five folds, validates saved-model compatibility and exercises inference. Existing model-factory and split tests remain in ml_engine.

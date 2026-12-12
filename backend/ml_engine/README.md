@@ -52,3 +52,7 @@ The Telco dataset uses No = 0 and Yes = 1 for the target. The loader currently s
 - Combine the preprocessor and estimator in one pipeline to prevent leakage inside cross-validation. Fit on training folds only and reserve the test set for final evaluation.
 
 No model training or prediction is implemented yet.
+
+
+## Integrated execution
+The final workflow is implemented in training.py and called by the Django train_worker command. See ../../docs/study-guide.md for review and ../../docs/assignment-coverage.md for verification status.

@@ -1,53 +1,20 @@
 # API v1 contracts
 
-Base path: `/api/v1/`
+All paths begin with /api/v1/. JSON only. No upload API.
 
-## Implemented (Phase 1)
-
-### `GET /api/v1/health/`
-
-200:
-```json
-{"status":"ok","service":"telecomguard-api","api_version":"v1"}
-```
-
-This is a liveness endpoint, not a readiness claim about datasets, training or storage.
-
-### `GET /api/v1/datasets/`
-
-200 (before adding any curated assets):
-```json
-{"results":[]}
-```
-
-Future active dataset records appear under `results` with `slug`, `name`, `description`, `classification_type`, `target_column`, and `source_url`.
-
-### `GET /api/v1/datasets/<slug>/`
-
-200 with the same public dataset fields, or 404 for unknown/inactive datasets. Internal paths never appear in the API.
-
-### `GET /api/v1/model-types/`
-
-200 with `results` containing `code` and `name` for:
-`naive_bayes`, `decision_tree`, `random_forest`, `xgboost`, `svm`.
-This is reference metadata only. It **does not** imply that classifiers have been installed or trained.
-
-Unsupported methods return 405. There is **no upload handler**. Since `upload` is syntactically a dataset slug, `POST /api/v1/datasets/upload/` resolves to the read-only detail view and returns 405; `GET /api/v1/datasets/upload/` returns 404 when no dataset with that slug exists. No file-upload APIs will be created.
-
-## Planned (NOT IMPLEMENTED)
-
-These describe domain boundaries for the team; they are not callable yet.
-
-| Method | Path | Planned behavior |
+| Method | Path | Response |
 | --- | --- | --- |
-| POST | `/api/v1/experiments/` | Create a run referencing a curated dataset slug and classifier code |
-| POST | `/api/v1/experiments/<id>/train/` | Trigger real training, tuning and evaluation |
-| GET | `/api/v1/experiments/<id>/` | Run status and measured metrics |
-| GET | `/api/v1/models/` | Saved trained models, linked to their dataset and feature schema |
-| POST | `/api/v1/predictions/` | Predict using a compatible saved model and validated feature values |
+| GET | health/ | Liveness |
+| GET | datasets/ | Active catalog |
+| GET | datasets/<slug>/ | Dataset metadata |
+| GET | datasets/<slug>/exploration/ | EDA statistics |
+| GET | model-types/ | Five supported algorithms |
+| GET | experiments/ | Recorded jobs |
+| POST | experiments/ | Create pending job: dataset, algorithm |
+| POST | experiments/<id>/train/ | Queue once (202); duplicate submission 409 |
+| GET | experiments/<id>/ | Status, baseline CV, search results, test metrics |
+| GET | models/ | Completed saved models with input schema |
+| POST | predictions/ | model_id, dataset, features → class and probabilities |
 
-Future implementation must enforce dataset/model compatibility, prevent unsafe serialized model loading, avoid fake scores, bound resource use and use training-only preprocessing.
-
-## Dataset catalog policy
-
-Dataset records are maintained by the project team, not created via HTTP. The first planned example is a telecom customer churn dataset; other **predefined** classification datasets may be added by the team. This satisfies the assignment's `upload OR select a dataset` requirement through selection, without introducing upload.
+Run one Django train_worker process to consume queued jobs.
+All scores are measured on the registered dataset. A failed run exposes a generic error; details remain in worker logs.

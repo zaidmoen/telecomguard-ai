@@ -1,0 +1,42 @@
+# Local or private single-host demo. Both backend processes share durable files.
+services:
+  backend:
+    build: ./backend
+    environment: &backend-env
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in root .env}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      DJANGO_SECURE_SSL_REDIRECT: "false"
+      DJANGO_DB_PATH: /state/db.sqlite3
+      TELECOMGUARD_MODEL_DIR: /state/artifacts
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - ml_state:/state
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed_datasets && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  worker:
+    build: ./backend
+    environment: *backend-env
+    volumes:
+      - ml_state:/state
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: python manage.py train_worker
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  ml_state:

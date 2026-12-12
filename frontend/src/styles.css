@@ -443,3 +443,16 @@ button:disabled { cursor: not-allowed; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ML integration: keep the existing design system and readable data views. */
+.ml-actions { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0; }
+.ml-table-wrap { overflow-x:auto; margin:16px 0; }
+.ml-table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; }
+.ml-table th,.ml-table td { padding:12px 9px; border-bottom:1px solid #cbd5e166; vertical-align:top; }
+.ml-result-grid,.ml-field-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; margin:16px 0; }
+.ml-input { width:100%; padding:10px; border:1px solid #94a3b888; border-radius:8px; background:transparent; color:inherit; }
+.ml-input option { color:#111827; background:#fff; }
+.ml-bar-row { display:grid; grid-template-columns:minmax(110px,1.2fr) minmax(60px,1fr) minmax(70px,auto); align-items:center; gap:12px; margin:12px 0; font-size:12px; }
+.ml-bar-row progress,.ml-bar-row meter { width:100%; accent-color:#0d9488; }
+.ml-code { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; font-size:12px; border:1px solid #94a3b844; border-radius:8px; }
+.studio-section + .studio-section { margin-top:20px; }

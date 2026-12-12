@@ -1,4 +1,4 @@
-"""Experiment metadata only. ML execution will be added in a later phase."""
+"""Experiment metadata and recorded ML results."""
 from django.db import models
 
 
