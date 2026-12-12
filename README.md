@@ -55,5 +55,5 @@ The 70/30 stratified split uses seed 42. GridSearchCV and five-fold cross-valida
 Backend tests: from backend, run python manage.py test.
 Frontend checks: from frontend, run npm run build.
 
-Deployment is not yet verified. See docs/deployment.md for the single-host setup.
+A Docker Compose configuration is included for a persistent single-host demo. See [deployment](docs/deployment.md). Container execution and public deployment have not been verified.
 Do not publish real customer data, credentials, local databases or model artifacts.

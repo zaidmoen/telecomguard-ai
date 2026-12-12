@@ -7,3 +7,14 @@ For a classroom demo, use one persistent Linux host/container with a shared back
 Both backend processes must see the same database and artifacts directory. Do not deploy them to unrelated ephemeral filesystems. Run a single worker, supervise it, and investigate interrupted running jobs before resetting them. For a public long-running service, add authentication, durable job recovery, rate limits and migrate SQLite to PostgreSQL.
 
 Verification: load the public catalog, explore data, train all five, compare measured results, restart services and predict using a saved model. No public deployment URL has been verified.
+
+## Docker Compose demo
+
+1. Copy the root .env.example to .env. Set DJANGO_SECRET_KEY to a unique random secret.
+2. Run `docker compose up -d --build` from the root.
+3. Open http://localhost:8080. The frontend proxies API calls to Django.
+4. Inspect training logs using `docker compose logs -f worker`.
+5. Stop with `docker compose down` (do not add -v unless intentionally deleting models and the database).
+
+The named ml_state volume stores both the SQLite database and Joblib artifacts.
+The compose port is bound to loopback for private use. To publish a demo, configure a TLS reverse proxy, explicit hostnames, access controls and request limits; do not expose anonymous training directly. A public host and actual container checks are still outstanding.
