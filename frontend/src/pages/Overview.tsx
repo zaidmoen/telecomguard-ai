@@ -28,7 +28,7 @@ export default function Overview() {
 
       <section className="hero-panel">
         <div className="hero-copy">
-          <div className="hero-overline"><span className="hero-pulse"/> PLATFORM FOUNDATION · V1</div>
+          <div className="hero-overline"><span className="hero-pulse"/> CLASSIFICATION WORKSPACE · V1</div>
           <h2>From raw signals<br/>to <em>clear intelligence.</em></h2>
           <p>Build a reliable classification workflow with five machine learning models, transparent evaluation, and dataset-aware predictions.</p>
           <div className="hero-buttons">
@@ -77,8 +77,8 @@ export default function Overview() {
         <div className="stat-panel">
           <div className="stat-icon amber"><LockKeyhole size={20}/></div>
           <div className="stat-body">
-            <span>Training engine</span><strong className="stat-word">Pending</strong>
-            <small>No runs executed yet</small>
+            <span>Training engine</span><strong className="stat-word">Queued</strong>
+            <small>See Training Studio for run status</small>
           </div>
         </div>
       </div>

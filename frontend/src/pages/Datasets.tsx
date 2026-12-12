@@ -1,16 +1,29 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight, Check, Database as DatabaseIcon, ExternalLink,
   Filter, RefreshCw, Search, ServerOff,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { EmptyState, InfoNote, LoadingMessage, PageHeading, SectionHeading } from "../components/UI";
 import { useWorkspace } from "../state/WorkspaceContext";
+
+import { api } from "../lib/api";
+import type { Exploration } from "../types";
 
 export default function Datasets() {
   const [query, setQuery] = useState("");
   const { datasets, datasetState, selectedDatasetSlug, selectDataset, refresh } = useWorkspace();
-  const navigate = useNavigate();
+  const [stats, setStats] = useState<Exploration | null>(null);
+  const [statsError, setStatsError] = useState("");
+  useEffect(() => {
+    setStats(null); setStatsError("");
+    if (!selectedDatasetSlug) return;
+    const controller = new AbortController();
+    void api.exploration(selectedDatasetSlug, controller.signal).then(result => {
+      if (!controller.signal.aborted) setStats(result);
+    }).catch(error => { if (!controller.signal.aborted) setStatsError(String(error)); });
+    return () => controller.abort();
+  }, [selectedDatasetSlug]);
 
   const visible = useMemo(() => datasets.filter((dataset) =>
     [dataset.name, dataset.description, dataset.target_column, dataset.slug]
@@ -56,7 +69,7 @@ export default function Datasets() {
             </button>}/>
         ) : datasets.length === 0 ? (
           <EmptyState title="The library is ready for its first dataset"
-            description="The Django catalog is connected but no curated datasets have been registered and activated yet. The team will add approved datasets in a later phase."/>
+            description="The catalog is empty. Run the seed_datasets management command."/>
         ) : visible.length === 0 ? (
           <EmptyState icon={<Search size={24}/>} title="No matching datasets"
             description="Try a different search term. Only registered datasets are searchable."
@@ -80,8 +93,8 @@ export default function Datasets() {
                   <div className="dataset-actions">
                     <button className={`button ${active ? "button-secondary" : "button-primary"}`} onClick={() => {
                       selectDataset(dataset.slug);
-                      navigate("/training");
-                    }}>{active ? "Continue" : "Select dataset"} <ArrowRight size={15}/></button>
+
+                    }}>{active ? "Selected" : "Select dataset"} <ArrowRight size={15}/></button>
                     {dataset.source_url && (
                       <a href={dataset.source_url} target="_blank" rel="noreferrer"
                         className="icon-button source-button" aria-label={`Source of ${dataset.name}`}>
@@ -95,9 +108,25 @@ export default function Datasets() {
           </div>
         )}
       </section>
-      <InfoNote>
-        Selecting a dataset does not start model training. In a later phase, the training engine will run and evaluate each model against the selected dataset independently.
-      </InfoNote>
+      {selectedDatasetSlug && <section className="surface-card studio-section">
+        <SectionHeading title="Data Explorer" subtitle="Live statistics from the selected dataset"/>
+        {statsError && <p role="alert">{statsError}</p>}
+        {!stats && !statsError && <LoadingMessage label="Exploring dataset…"/>}
+        {stats && <>
+          <div className="protocol-grid">{[
+            ["Rows", stats.n_rows], ["Features", stats.n_features],
+            ["Numeric", stats.numeric_features.length], ["Categorical", stats.categorical_features.length]
+          ].map(([name, value]) => <div className="protocol-tile" key={name}><span>{name}</span><strong>{value}</strong></div>)}</div>
+          <h3>Class distribution</h3>
+          {Object.entries(stats.class_distribution).map(([label,value]) => <div className="ml-bar-row" key={label}>
+            <span>{label === "1" ? stats.positive_class : "Negative class"}</span><progress max={100} value={value.percent}/><strong>{value.count} ({value.percent}%)</strong></div>)}
+          <h3>Feature types and missing values</h3>
+          {Object.entries(stats.missing_values).map(([name,value]) => <div className="ml-bar-row" key={name}>
+            <span>{name} · {stats.numeric_features.includes(name) ? "numeric" : "categorical"}</span>
+            <progress max={100} value={value.percent}/><strong>{value.count} ({value.percent}%)</strong></div>)}
+        </>}
+      </section>}
+      <InfoNote>Exploration summarizes the raw data. Preprocessing is fitted only inside training folds.</InfoNote>
       {selectedDatasetSlug && <div className="bottom-nudge">
         <span><Check size={18}/> Dataset selected</span>
         <Link to="/training" className="text-action">Go to Training Studio <ArrowRight size={15}/></Link>

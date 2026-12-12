@@ -85,7 +85,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="sidebar-footer">
             <span className="avatar-mark">TG</span>
-            <div><strong>Team workspace</strong><small>Foundation phase</small></div>
+            <div><strong>Team workspace</strong><small>ML experiments</small></div>
             <CircleHelp size={17} className="muted-icon" aria-hidden="true"/>
           </div>
         </div>
@@ -118,7 +118,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         <footer className="main-footer">
           <span>© TelecomGuard AI · University ML Project</span>
-          <span>Frontend foundation <span className="footer-divider">·</span> Model execution not yet enabled</span>
+          <span>ML workspace <span className="footer-divider">·</span> Real experiment results</span>
         </footer>
       </div>
     </div>

@@ -54,7 +54,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         if (controller.signal.aborted) return;
         setDatasets(results);
         selectDataset((current) =>
-          current && results.some((item) => item.slug === current) ? current : null
+          current && results.some((item) => item.slug === current) ? current : (results[0]?.slug ?? null)
         );
         setDatasetState("ready");
       })
