@@ -22,7 +22,7 @@ def quality_report():
     for name in data.features:
         missing.append({"feature": name, "raw": int(raw[name].isna().sum()),
                         "parsed": int(data.features[name].isna().sum()),
-                        "train": int(train[name].isna().sum()), "after": 0})
+                        "train": int(train[name].isna().sum()), "after": int(pd.isna(scaled[:, numeric.index(name)].toarray() if hasattr(scaled[:, numeric.index(name)], "toarray") else scaled[:, numeric.index(name)]).sum()) if name in numeric else int(pd.isna(processor.named_transformers_["categorical"].named_steps["impute"].transform(train[categorical])[:, categorical.index(name)]).sum())})
     distributions = []
     for i, name in enumerate(numeric):
         values = train[name].dropna().to_numpy(dtype=float)
@@ -31,11 +31,14 @@ def quality_report():
         q1, median, q3 = np.quantile(values, [.25, .5, .75])
         low, high = q1 - 1.5*(q3-q1), q3 + 1.5*(q3-q1)
         flags = (values < low) | (values > high)
+        inliers = values[~flags]
         counts, edges = np.histogram(values, bins=12)
         after_counts, after_edges = np.histogram(scaled[:, i], bins=12)
         distributions.append({"feature": name, "min": float(values.min()), "max": float(values.max()),
             "q1": float(q1), "median": float(median), "q3": float(q3),
             "lower": float(low), "upper": float(high), "outliers": int(flags.sum()),
+            "whisker_low": float(inliers.min()), "whisker_high": float(inliers.max()),
+            "outlier_points": np.unique(values[flags]).tolist(),
             "observed": len(values), "binary": bool(len(np.unique(values)) <= 2),
             "mean_before": float(values.mean()), "std_before": float(values.std()),
             "mean_after": float(scaled[:, i].mean()), "std_after": float(scaled[:, i].std()),
