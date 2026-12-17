@@ -3,6 +3,7 @@ from django.urls import include, path
 from apps.predictions import views
 
 urlpatterns = [
+    path("api/v1/dataset-preview/", views.dataset_preview),
     path("api/v1/data-quality/", views.quality),
     path("admin/", admin.site.urls),
     path("api/v1/", include("apps.core.urls")),
