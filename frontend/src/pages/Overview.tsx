@@ -1,136 +1,27 @@
-import {
-  ArrowRight, ArrowUpRight, BrainCircuit, CheckCircle2,
-  ChevronRight, Database, GitCompareArrows, LockKeyhole,
-  RadioTower, ScanLine, Server, Sparkles, Workflow,
-} from "lucide-react";
-import { Link } from "react-router-dom";
-import { useWorkspace } from "../state/WorkspaceContext";
-import { algorithms } from "../config/models";
-import { EmptyState, SectionHeading, StateLabel } from "../components/UI";
-
-const stages = [
-  { label: "Choose dataset", detail: "Curated catalog", icon: Database, link: "/datasets" },
-  { label: "Train & tune", detail: "5 classifiers", icon: BrainCircuit, link: "/training" },
-  { label: "Compare models", detail: "Honest metrics", icon: GitCompareArrows, link: "/comparison" },
-  { label: "Run inference", detail: "Saved pipeline", icon: ScanLine, link: "/predictions" },
+import {useEffect,useState} from "react";
+import {Link} from "react-router-dom";
+import {Database,Activity,BrainCircuit,GitCompareArrows,ScanLine,ArrowRight} from "lucide-react";
+import {PageHeading,StateLabel} from "../components/UI";
+import {useWorkspace} from "../state/WorkspaceContext";
+import {algorithms} from "../config/models";
+import "./DataQuality.css";
+type Dataset={rows:number;features:number;churn:number};
+const base=(import.meta.env.VITE_API_BASE_URL||"/api/v1").replace(/\/+$/,"");
+const stages=[
+ {title:"Dataset explorer",description:"Inspect customer records and feature schema.",path:"/datasets",icon:Database},
+ {title:"Data quality",description:"Audit missing values, outliers and transformations.",path:"/data-quality",icon:Activity},
+ {title:"Training studio",description:"Train or load tuned classification pipelines.",path:"/training",icon:BrainCircuit},
+ {title:"Model comparison",description:"Compare validation and held-out performance.",path:"/comparison",icon:GitCompareArrows},
+ {title:"Prediction lab",description:"Estimate churn for an individual customer.",path:"/predictions",icon:ScanLine}
 ];
-
-export default function Overview() {
-  const { apiState, datasetState, datasets, selectedDataset } = useWorkspace();
-
-  return (
-    <div className="page-enter">
-      <div className="overview-intro">
-        <div className="intro-tag"><Sparkles size={13}/> INTELLIGENCE OPERATIONS CENTER</div>
-        <h1>Make better decisions.<br/><span>Powered by machine learning.</span></h1>
-        <p>Your dedicated workspace for exploring curated datasets, preparing model experiments, and understanding predictions — all in one place.</p>
-      </div>
-
-      <section className="hero-panel">
-        <div className="hero-copy">
-          <div className="hero-overline"><span className="hero-pulse"/> PLATFORM FOUNDATION · V1</div>
-          <h2>From raw signals<br/>to <em>clear intelligence.</em></h2>
-          <p>Build a reliable classification workflow with five machine learning models, transparent evaluation, and dataset-aware predictions.</p>
-          <div className="hero-buttons">
-            <Link className="button button-primary" to="/datasets">Explore datasets <ArrowUpRight size={17}/></Link>
-            <Link className="button button-ghost-light" to="/training">Training studio <ArrowRight size={16}/></Link>
-          </div>
-        </div>
-        <div className="hero-visual" aria-hidden="true">
-          <div className="hero-orbit orbit-one"/>
-          <div className="hero-orbit orbit-two"/>
-          <div className="hero-orbit orbit-three"/>
-          <div className="orbit-node node-a"/>
-          <div className="orbit-node node-b"/>
-          <div className="orbit-node node-c"/>
-          <div className="hero-core"><RadioTower size={60} strokeWidth={1.3}/></div>
-          <div className="floating-tag tag-one"><span className="mini-light"/> SYSTEM READY</div>
-          <div className="floating-tag tag-two">05 <span>ML MODELS</span></div>
-          <div className="grid-fade"/>
-        </div>
-      </section>
-
-      <div className="overview-stats">
-        <div className="stat-panel">
-          <div className="stat-icon teal"><Database size={20}/></div>
-          <div className="stat-body">
-            <span>Available datasets</span>
-            <strong>{datasetState === "ready" ? datasets.length.toString().padStart(2,"0") : "—"}</strong>
-            <small>{datasetState === "ready" ? "Registered in the catalog" : "Waiting for backend"}</small>
-          </div>
-        </div>
-        <div className="stat-panel">
-          <div className="stat-icon purple"><BrainCircuit size={20}/></div>
-          <div className="stat-body">
-            <span>Supported algorithms</span><strong>{algorithms.length.toString().padStart(2,"0")}</strong>
-            <small>Required classification models</small>
-          </div>
-        </div>
-        <div className="stat-panel">
-          <div className="stat-icon blue"><Server size={20}/></div>
-          <div className="stat-body">
-            <span>Backend service</span>
-            <div className="stat-status"><StateLabel state={apiState} readyLabel="Online"/></div>
-            <small>Live Django health endpoint</small>
-          </div>
-        </div>
-        <div className="stat-panel">
-          <div className="stat-icon amber"><LockKeyhole size={20}/></div>
-          <div className="stat-body">
-            <span>Training engine</span><strong className="stat-word">Pending</strong>
-            <small>No runs executed yet</small>
-          </div>
-        </div>
-      </div>
-
-      <div className="overview-grid">
-        <section className="surface-card workflow-card">
-          <SectionHeading title="Your ML workflow" subtitle="A clear path from dataset selection to predictions"
-            extra={<span className="section-hint"><Workflow size={15}/> 4 stages</span>} />
-          <div className="workflow-grid">
-            {stages.map((stage, index) => (
-              <Link key={stage.label} to={stage.link} className="workflow-step">
-                <div className="workflow-number">{(index + 1).toString().padStart(2, "0")}</div>
-                <div className="workflow-icon"><stage.icon size={20}/></div>
-                <strong>{stage.label}</strong>
-                <small>{stage.detail}</small>
-                <ChevronRight size={17} className="workflow-arrow"/>
-              </Link>
-            ))}
-          </div>
-          <div className="workflow-notice">
-            <CheckCircle2 size={17}/>
-            <span>Datasets are selected from a curated library. File uploads are intentionally not supported.</span>
-          </div>
-        </section>
-
-        <section className="surface-card quick-start-card">
-          <SectionHeading title="Current workspace" subtitle="Your active dataset context"/>
-          {selectedDataset ? (
-            <div className="current-dataset">
-              <div className="current-dataset-icon"><Database size={28}/></div>
-              <strong>{selectedDataset.name}</strong>
-              <p>Target column: {selectedDataset.target_column}</p>
-              <Link className="button button-secondary" to="/training">Choose a model <ArrowRight size={16}/></Link>
-            </div>
-          ) : (
-            <EmptyState compact title="No dataset selected"
-              description="Choose an available dataset to configure your workspace."
-              action={<Link to="/datasets" className="text-action">Open dataset catalog <ArrowRight size={15}/></Link>} />
-          )}
-        </section>
-      </div>
-
-      <section className="surface-card algorithms-strip">
-        <SectionHeading title="Five models. One workflow." subtitle="Algorithms specified in the machine learning assignment"
-          extra={<Link to="/training" className="text-action">Training Studio <ArrowUpRight size={15}/></Link>}/>
-        <div className="algorithm-pills">
-          {algorithms.map((model) => <div className="algorithm-pill" key={model.code}>
-            <span className={`algorithm-pill-mark color-${model.color}`}>{model.short}</span>
-            <div><strong>{model.label}</strong><small>{model.note}</small></div>
-          </div>)}
-        </div>
-      </section>
-    </div>
-  );
+export default function Overview(){
+ const {apiState}=useWorkspace();
+ const [data,setData]=useState<Dataset|null>(null),[error,setError]=useState(""),[retry,setRetry]=useState(0);
+ useEffect(()=>{const c=new AbortController();setError("");fetch(base+"/dataset-preview/",{signal:c.signal}).then(r=>{if(!r.ok)throw new Error("Dataset statistics unavailable.");return r.json();}).then(setData).catch(e=>{if(!c.signal.aborted)setError(e.message);});return()=>c.abort();},[retry]);
+ const rate=data&&data.rows?100*data.churn/data.rows:0;
+ return <div className="dq page-enter"><PageHeading eyebrow="TELECOM ANALYTICS" title="Customer churn intelligence" description="Explore customer data, evaluate classification models and estimate churn risk."/>
+ <section className="dq-card" style={{borderLeft:"4px solid #2563eb"}}><div className="dq-heading"><div><h2>Telco Customer Churn</h2><p>Active project dataset · Binary classification · Target: Churn</p></div><StateLabel state={apiState} readyLabel="API online"/></div><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><Link className="button button-primary" to="/predictions">Run a prediction <ArrowRight size={16}/></Link><Link className="button button-secondary" to="/comparison">Compare classifiers</Link></div></section>
+ {error?<section className="dq-card" role="alert">{error} <button className="button button-secondary" onClick={()=>setRetry(v=>v+1)}>Retry</button></section>:!data?<p role="status">Loading dataset statistics…</p>:<><div className="dq-kpis">{[["Customer records",data.rows.toLocaleString()],["Input features",data.features],["Churn rate",rate.toFixed(2)+"%"],["Supported classifiers",algorithms.length]].map(([k,v])=><div className="dq-card" key={k}><small>{k}</small><strong>{v}</strong></div>)}</div><div className="dq-grid"><section className="dq-card"><h2>Customer distribution</h2><div className="dq-big">{rate.toFixed(2)}% <small>churn</small></div><div className="dq-track dq-balance"><i style={{width:(100-rate)+"%"}}/></div><div className="dq-axis"><span>Stay · {(data.rows-data.churn).toLocaleString()}</span><span>Churn · {data.churn.toLocaleString()}</span></div></section><section className="dq-card"><h2>Experiment protocol</h2><p>70/30 stratified split · 5-fold stratified CV · GridSearchCV with F1 refit</p><p>Training and saved-model loading are available on demand. Open Training Studio to inspect actual execution results.</p><Link className="button button-secondary" to="/training">Open training studio</Link></section></div></>}
+ <section className="dq-card"><h2>Machine learning workflow</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(155px,1fr))",gap:12}}>{stages.map((s,i)=><Link key={s.path} to={s.path} style={{display:"block",border:"1px solid #dce4ee",borderRadius:8,padding:16,color:"#17283e",textDecoration:"none"}}><small style={{color:"#245bc5"}}>0{i+1}</small><div style={{margin:"12px 0",color:"#245bc5"}}><s.icon size={24}/></div><strong>{s.title}</strong><p>{s.description}</p><ArrowRight size={16}/></Link>)}</div></section>
+ <section className="dq-card"><h2>Supported classifiers</h2><div className="dq-encoding">{algorithms.map(a=><div key={a.code}><strong>{a.label}</strong><small>{a.note}</small></div>)}</div></section></div>;
 }
