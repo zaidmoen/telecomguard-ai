@@ -50,3 +50,18 @@ def quality_report():
         "encoding": [{"feature": name, "categories": [str(v) for v in cats]} for name, cats in zip(categorical, encoder.categories_)],
         "class_balance": {"stay": int((data.target == 0).sum()), "churn": int((data.target == 1).sum()),
                           "train_churn": int(y_train.sum()), "test_churn": int(y_test.sum())}}
+
+
+@lru_cache(maxsize=1)
+def dataset_preview():
+    data = load_dataset("curated/telco_churn.csv", "Churn")
+    frame = data.features.copy()
+    frame["Churn"] = data.target.map({0: "No", 1: "Yes"})
+    import json
+    return {"rows": len(frame), "features": data.features.shape[1],
+            "columns": [{"name": c, "type": "target" if c == "Churn" else
+                         "numeric" if c in data.metadata["numeric_features"] else "categorical",
+                         "missing": int(frame[c].isna().sum()),
+                         "unique": int(frame[c].nunique())} for c in frame.columns],
+            "preview": json.loads(frame.head(20).to_json(orient="records")),
+            "churn": int(data.target.sum())}
