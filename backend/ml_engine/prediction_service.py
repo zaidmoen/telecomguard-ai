@@ -50,7 +50,9 @@ def predict(algorithm, values):
     results = []
     for key in ALGORITHMS if algorithm == "all" else (algorithm,):
         model = fitted(key)["pipeline"]
-        results.append({"algorithm": key, "prediction": int(model.predict(frame)[0]), "probability": float(model.predict_proba(frame)[0, 1])})
+        results.append({"algorithm": key, "prediction": int(model.predict(frame)[0]),
+                        "probability": float(model.predict_proba(frame)[0, 1]),
+                        "threshold": float(getattr(model, "threshold", 0.5))})
     return {"results": results}
 
 def metrics(algorithm):
