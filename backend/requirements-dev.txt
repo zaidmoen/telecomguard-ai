@@ -1,2 +1,3 @@
 -r requirements.txt
 coverage>=7.8,<8.0
+imbalanced-learn>=0.12,<1.0  # SMOTE experiments only (ml_engine.experiments)
