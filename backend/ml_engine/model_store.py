@@ -19,7 +19,7 @@ GRIDS = {
     "decision_tree": {"model__max_depth": [4, 8, None]},
     "random_forest": {"model__max_depth": [8, None], "model__n_estimators": [100]},
     "xgboost": {"model__max_depth": [3, 5], "model__learning_rate": [0.05, 0.1]},
-    "svm": {"model__C": [0.5, 2], "model__gamma": ["scale"]},
+    "svm": {"model__estimator__C": [0.5, 2], "model__estimator__gamma": ["scale"]},
 }
 ROOT = Path(__file__).resolve().parents[1]
 STORE = Path(os.environ.get("MODEL_ARTIFACT_DIR", str(ROOT / "artifacts")))

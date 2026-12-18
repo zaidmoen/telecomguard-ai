@@ -29,7 +29,8 @@ class ModelFactoryTests(TestCase):
                 model = build_model(algorithm)
                 self.assertIsNot(model, build_model(algorithm))
                 classifier = (
-                    model.named_steps["classifier"] if algorithm == "naive_bayes" else model
+                    model.named_steps["classifier"] if algorithm == "naive_bayes"
+                    else model.estimator if algorithm == "svm" else model
                 )
                 self.assertIsInstance(classifier, expected_type)
                 self.assertFalse(hasattr(classifier, "classes_"))

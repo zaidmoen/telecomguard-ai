@@ -2,6 +2,7 @@
 
 from scipy.sparse import issparse
 from sklearn.base import BaseEstimator
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.naive_bayes import GaussianNB
 from sklearn.pipeline import Pipeline
@@ -43,6 +44,11 @@ def build_model(algorithm: str, *, random_state: int = 42) -> BaseEstimator:
                 n_jobs=1,
             )
         case "svm":
-            return SVC(probability=True, random_state=random_state)
+            # SVC(probability=True) is deprecated in scikit-learn 1.9 and removed in
+            # 1.11. This is the documented equivalent: one SVC refitted on all data
+            # plus a sigmoid (Platt) calibrator learned from internal 5-fold CV.
+            return CalibratedClassifierCV(
+                SVC(random_state=random_state), method="sigmoid", cv=5, ensemble=False
+            )
         case _:
             raise ValueError(f"Unsupported classification algorithm: {algorithm!r}")
