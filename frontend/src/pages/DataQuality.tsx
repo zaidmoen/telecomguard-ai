@@ -8,7 +8,7 @@ const base = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/+$/, ""
 const fmt = (n:number) => n.toLocaleString(undefined,{maximumFractionDigits:2});
 function Histogram({counts,edges,label}:{counts:number[];edges:number[];label:string}) {
   const max=Math.max(1,...counts);
-  return <div><h3>{label}</h3><div className="dq-hist" role="img" aria-label={label+" histogram"}>{counts.map((n,i)=><div key={i} title={fmt(edges[i])+" to "+fmt(edges[i+1])+": "+n} style={{height:(n/max*100)+"%"}}/>)}</div><div className="dq-axis"><span>{fmt(edges[0])}</span><span>{fmt(edges[edges.length-1])}</span></div></div>;
+  return <div><h3>{label}</h3><div className="dq-hist" role="img" aria-label={label+" histogram"}>{counts.map((n,i)=><div key={i} title={fmt(edges[i] ?? 0)+" to "+fmt(edges[i+1] ?? 0)+": "+n} style={{height:(n/max*100)+"%"}}/>)}</div><div className="dq-axis"><span>{fmt(edges[0] ?? 0)}</span><span>{fmt(edges[edges.length-1] ?? 0)}</span></div></div>;
 }
 function BoxPlot({n}:{n:Numeric}) {
   const x=(v:number)=>20+360*(v-n.min)/(n.max-n.min||1);
