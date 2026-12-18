@@ -1,0 +1,123 @@
+{
+  "rule": "mean nested CV F1 gain > 0 and >= 4/5 paired fold wins vs expanded_search",
+  "models": {
+    "naive_bayes": {
+      "config": "features_only",
+      "cv_f1": 0.6275453445213682,
+      "evidence_vs_reference": {
+        "class_weighting": {
+          "mean_gain": 0.0,
+          "fold_wins": 0
+        },
+        "smote": {
+          "mean_gain": 0.000980683798611559,
+          "fold_wins": 2
+        },
+        "features_only": {
+          "mean_gain": 0.006331088290494669,
+          "fold_wins": 4
+        },
+        "feature_engineering": {
+          "mean_gain": 0.006331088290494669,
+          "fold_wins": 4
+        }
+      }
+    },
+    "decision_tree": {
+      "config": "features_only",
+      "cv_f1": 0.6208431520983606,
+      "evidence_vs_reference": {
+        "class_weighting": {
+          "mean_gain": -0.0029172913725207692,
+          "fold_wins": 2
+        },
+        "smote": {
+          "mean_gain": -0.006129460717278668,
+          "fold_wins": 2
+        },
+        "features_only": {
+          "mean_gain": 0.006134982941790645,
+          "fold_wins": 4
+        },
+        "feature_engineering": {
+          "mean_gain": 0.0056459617690851616,
+          "fold_wins": 4
+        }
+      }
+    },
+    "random_forest": {
+      "config": "features_only",
+      "cv_f1": 0.6329341260199597,
+      "evidence_vs_reference": {
+        "class_weighting": {
+          "mean_gain": 0.00023768816453162422,
+          "fold_wins": 2
+        },
+        "smote": {
+          "mean_gain": -0.004691369000207812,
+          "fold_wins": 2
+        },
+        "features_only": {
+          "mean_gain": 0.0037666800706736003,
+          "fold_wins": 4
+        },
+        "feature_engineering": {
+          "mean_gain": -0.002031567702024484,
+          "fold_wins": 2
+        }
+      }
+    },
+    "xgboost": {
+      "config": "class_weighting",
+      "cv_f1": 0.641843687374736,
+      "evidence_vs_reference": {
+        "class_weighting": {
+          "mean_gain": 0.009682004567431669,
+          "fold_wins": 4
+        },
+        "smote": {
+          "mean_gain": -0.00022433050931074393,
+          "fold_wins": 2
+        },
+        "features_only": {
+          "mean_gain": -0.0031849572199588393,
+          "fold_wins": 1
+        },
+        "feature_engineering": {
+          "mean_gain": 0.006142955357414159,
+          "fold_wins": 3
+        }
+      }
+    },
+    "svm": {
+      "config": "expanded_search",
+      "cv_f1": 0.6259204128936684,
+      "evidence_vs_reference": {
+        "class_weighting": {
+          "mean_gain": -0.00395627521144395,
+          "fold_wins": 3
+        },
+        "smote": {
+          "mean_gain": 0.0038550348212750716,
+          "fold_wins": 3
+        },
+        "features_only": {
+          "mean_gain": -0.005424407295956746,
+          "fold_wins": 2
+        },
+        "feature_engineering": {
+          "mean_gain": -0.007239022549161489,
+          "fold_wins": 3
+        }
+      }
+    }
+  },
+  "selected_classifier": "xgboost",
+  "environment": {
+    "python": "3.13.18",
+    "scikit_learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "numpy": "2.5.3",
+    "generated_at": "2026-12-18T13:30:50+00:00"
+  }
+}
