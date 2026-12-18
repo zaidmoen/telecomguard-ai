@@ -3,7 +3,7 @@ import { algorithms } from "../config/models";
 import { PageHeading } from "../components/UI";
 
 type Field = { name: string; type: string; default: string | number; options?: string[] };
-type Result = { algorithm: string; prediction: number; probability: number };
+type Result = { algorithm: string; prediction: number; probability: number; threshold?: number };
 const base = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/+$/, "");
 export default function Predictions() {
   const [fields, setFields] = useState<Field[]>([]);
@@ -72,7 +72,7 @@ export default function Predictions() {
         {results.map(r=><div key={r.algorithm} style={{padding:"18px 0",borderBottom:"1px solid #dbe2ea"}}>
           <strong>{algorithms.find(a=>a.code===r.algorithm)?.label || r.algorithm}</strong>
           <h2 style={{fontSize:30,margin:"8px 0"}}>{(r.probability*100).toFixed(1)}%</h2>
-          <p>Estimated churn probability · {r.prediction?"Churn":"Stay"}</p>
+          <p>Estimated churn probability · {r.prediction?"Churn":"Stay"}{r.threshold!==undefined&&<> · {r.prediction?"at or above":"below"} the {(r.threshold*100).toFixed(0)}% churn threshold</>}</p>
           <progress value={r.probability} max={1} style={{width:"100%"}}/>
         </div>)}
         <p style={{fontSize:13,marginTop:20}}>Predictions are model estimates, not guaranteed outcomes. Change any feature and run again to explore a different scenario.</p>
