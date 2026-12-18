@@ -22,13 +22,30 @@ An interactive machine learning workspace for exploring telecom customer data, t
 - Stratified 70/30 split: 4,930 training and 2,113 test records; seed 42.
 - Numeric median imputation and standardization; categorical most-frequent imputation and one-hot encoding.
 - Preprocessing and estimator are combined in a pipeline fitted within each training fold.
-- Stratified five-fold GridSearchCV, reporting accuracy and F1; refit on F1.
+- Stateless feature engineering (zero `TotalCharges` for brand-new customers, average and change in monthly charges, service counts, automatic payment).
+- Stratified five-fold grid or randomized search with per-model spaces; class weighting is a searchable option; refit on F1.
+- Decision threshold chosen per model from out-of-fold training predictions; scored with nested 5×5 CV.
+- Each technique is retained per classifier only when it improves nested CV F1 in at least 4 of 5 paired folds.
 - Independent held-out evaluation and training-set permutation importance.
 - Joblib persistence of fitted pipelines and metrics; cache keys include dataset fingerprint and library versions.
 
 ## Measured results
 
-Results captured from the local application on December 17, 2026. Percentages are rounded.
+Held-out test results (2,113 customers), reported once. CV F1 is the training-split cross-validation
+score used for selection. Full experiment log: [docs/ml-optimization](docs/ml-optimization/README.md)
+and the generated [RESULTS.md](docs/ml-optimization/RESULTS.md).
+
+**Optimized (this branch).** Threshold chosen from out-of-fold training predictions; CV F1 is the nested estimate.
+
+| Classifier | Threshold | CV F1 | Test accuracy | Precision | Recall | Test F1 | ROC AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Naive Bayes | 0.50 | 62.75% | 75.86% | 53.38% | 71.84% | 61.25% | 82.47% |
+| Decision Tree | 0.33 | 62.08% | 77.33% | 55.91% | 69.16% | 61.83% | 82.96% |
+| Random Forest | 0.35 | 63.29% | 77.99% | 56.82% | 71.30% | 63.24% | 84.11% |
+| **XGBoost** | 0.53 | **64.18%** | 78.09% | 56.98% | 71.30% | 63.34% | 84.61% |
+| SVM | 0.29 | 62.59% | 76.15% | 53.57% | 76.29% | 62.94% | 83.72% |
+
+**Baseline (December 17, threshold 0.50).**
 
 | Classifier | CV F1 | Test accuracy | Precision | Recall | Test F1 | ROC AUC |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -38,7 +55,11 @@ Results captured from the local application on December 17, 2026. Percentages ar
 | XGBoost | 59.41% | 80.03% | 65.98% | 51.16% | 57.63% | 84.18% |
 | SVM | 57.40% | 79.56% | 64.69% | 50.62% | 56.80% | 79.79% |
 
-XGBoost is selected by training CV F1, narrowly ahead of Naive Bayes. Random Forest achieves the highest test accuracy and AUC; Naive Bayes achieves the highest test recall and F1. The small CV difference does not establish statistically significant superiority. Test metrics are not used for model selection.
+XGBoost remains the model selected by CV F1. Churn recall rises from 51–55% to 69–76% for the tree models
+and SVM, at the cost of lower precision and 0.4–3.4 points of accuracy. Most of the gain comes from the
+decision threshold; the further gains from wider search, class weighting and feature engineering are
+supported by paired CV evidence but are within the noise of a single test split. Test metrics are not used
+for model, configuration or threshold selection.
 
 ## Architecture
 
@@ -63,7 +84,7 @@ Prerequisites: Python 3.11+, Node.js and npm.
 ```powershell
 git clone https://github.com/zaidmoen/telecomguard-ai.git
 cd telecomguard-ai
-git switch feat/live-prediction
+git switch feat/ml-performance-optimization
 cd backend
 py -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -84,7 +105,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The development API runs on port 8000. First model evaluation may take several minutes. Subsequent requests can reuse saved artifacts in `backend/artifacts/` (override with `MODEL_ARTIFACT_DIR`). Only load trusted joblib files.
+Open http://localhost:5173. The development API runs on port 8000. First model evaluation trains all searches and can take 10–20 minutes on a laptop; set `ML_N_JOBS=1` to limit CPU use (default: all cores). Subsequent requests can reuse saved artifacts in `backend/artifacts/` (override with `MODEL_ARTIFACT_DIR`). Only load trusted joblib files.
 
 ## API reference
 
@@ -111,6 +132,7 @@ backend/
 frontend/src/pages/   Interactive analytics workspaces
 notebooks/            Research experiments
 docs/                 Project documentation
+docs/ml-optimization/ Optimization experiments, results and reasoning
 ```
 
 ## Team

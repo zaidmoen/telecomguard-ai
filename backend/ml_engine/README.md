@@ -1,6 +1,6 @@
 # ML Engine
 
-The ML engine contains the initial data preparation and classifier definitions (TG-01–TG-06) and placeholders for subsequent training and evaluation tasks. Datasets are selected from a predefined library; users cannot upload CSV files.
+The ML engine contains data preparation, the five classifiers, training with threshold optimization, evaluation and persistence. Datasets are selected from a predefined library; users cannot upload CSV files.
 
 ## Implemented modules
 
@@ -10,7 +10,13 @@ The ML engine contains the initial data preparation and classifier definitions (
 | `data_exploration.py` | Summarizes row/feature counts, feature types, missing values and class distribution. |
 | `preprocessing.py` | Builds an unfitted ColumnTransformer with imputation, numerical scaling and categorical one-hot encoding. |
 | `splitting.py` | Splits the raw features and target together, stratified 70/30 with seed 42. |
-| `models.py` | Creates fresh, unfitted instances of the five required classifiers. |
+| `models.py` | Creates fresh, unfitted instances of the five required classifiers (SVM = SVC with Platt calibration). |
+| `features.py` | Stateless Telco feature engineering applied inside the pipeline. |
+| `pipelines.py` | Builds feature engineering → preprocessing → optional resampler → classifier. |
+| `search_spaces.py` | Original baseline grids and the wider optimized search spaces. |
+| `thresholds.py` | Out-of-fold probabilities, F1-optimal threshold selection and nested threshold CV. |
+| `model_store.py` | Trains, thresholds, evaluates and caches each classifier with its retained configuration. |
+| `experiments.py` | Reproducible optimization experiments and the generated report in `docs/ml-optimization/`. |
 
 ## Usage example
 
