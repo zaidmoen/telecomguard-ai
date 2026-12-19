@@ -1,0 +1,6 @@
+-r requirements.txt
+gunicorn>=23,<24
+whitenoise>=6.9,<7
+scikit-learn==1.9.1
+xgboost==3.4.1
+numpy==2.5.3
