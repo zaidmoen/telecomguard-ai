@@ -84,7 +84,6 @@ Prerequisites: Python 3.11+, Node.js and npm.
 ```powershell
 git clone https://github.com/zaidmoen/telecomguard-ai.git
 cd telecomguard-ai
-git switch feat/ml-performance-optimization
 cd backend
 py -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -106,6 +105,10 @@ npm run dev
 ```
 
 Open http://localhost:5173. The development API runs on port 8000. First model evaluation trains all searches and can take 10–20 minutes on a laptop; set `ML_N_JOBS=1` to limit CPU use (default: all cores). Subsequent requests can reuse saved artifacts in `backend/artifacts/` (override with `MODEL_ARTIFACT_DIR`). Only load trusted joblib files.
+
+## Render deployment
+
+See [Render deployment instructions](docs/RENDER_DEPLOYMENT.md) for the two-service Blueprint and the prefit artifact build.
 
 ## API reference
 
