@@ -123,6 +123,8 @@ def load_or_train(data, algorithm):
     path = STORE / f"{algorithm}-{_cache_key(algorithm)}.joblib"
     if path.exists():
         return joblib.load(path)
+    if os.environ.get("ML_ALLOW_RUNTIME_TRAINING", "true").lower() == "false":
+        raise RuntimeError(f"Missing prebuilt model artifact for {algorithm}")
     result = train(data, algorithm)
     fd, tmp = tempfile.mkstemp(dir=STORE)
     os.close(fd)
