@@ -4,6 +4,16 @@ import os
 from .base import *  # noqa: F403,F401
 
 DEBUG = False
+
+# Render terminates HTTPS at its trusted reverse proxy.
+render_host = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+if render_host:
+    if render_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(render_host)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    CSRF_TRUSTED_ORIGINS = [f"https://{render_host}"]
+    MIDDLEWARE = [MIDDLEWARE[0], MIDDLEWARE[1], "whitenoise.middleware.WhiteNoiseMiddleware", *MIDDLEWARE[2:]]
+    STATIC_URL = "/static/"
 if not SECRET_KEY or SECRET_KEY == "replace-me-with-a-random-secret-in-production":
     raise RuntimeError("DJANGO_SECRET_KEY must be configured in production")
 if not ALLOWED_HOSTS:
