@@ -1,13 +1,8 @@
 from functools import lru_cache
 import math
 import pandas as pd
-from sklearn.pipeline import Pipeline
-from sklearn.model_selection import StratifiedKFold, cross_val_score
+from ml_engine.model_store import load_or_train
 from ml_engine.data_loader import load_dataset
-from ml_engine.preprocessing import build_preprocessor
-from ml_engine.models import build_model
-from ml_engine.splitting import split_dataset
-from ml_engine.evaluation import evaluate_model
 
 class InvalidInput(ValueError):
     pass
@@ -20,14 +15,7 @@ def dataset():
 
 @lru_cache(maxsize=5)
 def fitted(algorithm):
-    data = dataset()
-    split = split_dataset(data)
-    pipeline = Pipeline([
-        ("preprocess", build_preprocessor(data.metadata["numeric_features"], data.metadata["categorical_features"])),
-        ("model", build_model(algorithm)),
-    ])
-    pipeline.fit(split.X_train, split.y_train)
-    return pipeline
+    return load_or_train(dataset(), algorithm)
 
 def schema():
     data = dataset()
@@ -61,14 +49,13 @@ def predict(algorithm, values):
     frame = pd.DataFrame([row], columns=data.features.columns)
     results = []
     for key in ALGORITHMS if algorithm == "all" else (algorithm,):
-        model = fitted(key)
-        results.append({"algorithm": key, "prediction": int(model.predict(frame)[0]), "probability": float(model.predict_proba(frame)[0, 1])})
+        model = fitted(key)["pipeline"]
+        results.append({"algorithm": key, "prediction": int(model.predict(frame)[0]),
+                        "probability": float(model.predict_proba(frame)[0, 1]),
+                        "threshold": float(getattr(model, "threshold", 0.5))})
     return {"results": results}
 
 def metrics(algorithm):
     if algorithm not in ALGORITHMS:
         raise InvalidInput("Invalid algorithm.")
-    split = split_dataset(dataset())
-    model = fitted(algorithm)
-    scores = cross_val_score(model, split.X_train, split.y_train, cv=StratifiedKFold(5, shuffle=True, random_state=42), scoring="f1")
-    return {**evaluate_model(model, split.X_test, split.y_test), "cv_f1": scores.tolist()}
+    return fitted(algorithm)["metrics"]

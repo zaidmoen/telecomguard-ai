@@ -1,0 +1,99 @@
+{
+  "config": "features_only",
+  "models": {
+    "naive_bayes": {
+      "threshold": 0.5,
+      "test_at_0_5": {
+        "accuracy": 0.7586370089919545,
+        "precision": 0.5337748344370861,
+        "recall": 0.7183600713012478,
+        "f1": 0.6124620060790273,
+        "confusion_matrix": {
+          "tn": 1200,
+          "fp": 352,
+          "fn": 158,
+          "tp": 403
+        },
+        "roc_auc": 0.8246589990260396
+      },
+      "test_at_threshold": {
+        "accuracy": 0.7586370089919545,
+        "precision": 0.5337748344370861,
+        "recall": 0.7183600713012478,
+        "f1": 0.6124620060790273,
+        "confusion_matrix": {
+          "tn": 1200,
+          "fp": 352,
+          "fn": 158,
+          "tp": 403
+        },
+        "roc_auc": 0.8246589990260396
+      }
+    },
+    "decision_tree": {
+      "threshold": 0.33,
+      "test_at_0_5": {
+        "accuracy": 0.792238523426408,
+        "precision": 0.607773851590106,
+        "recall": 0.6131907308377896,
+        "f1": 0.6104702750665484,
+        "confusion_matrix": {
+          "tn": 1330,
+          "fp": 222,
+          "fn": 217,
+          "tp": 344
+        },
+        "roc_auc": 0.8296270007534411
+      },
+      "test_at_threshold": {
+        "accuracy": 0.7733080927591103,
+        "precision": 0.5590778097982709,
+        "recall": 0.6916221033868093,
+        "f1": 0.6183266932270917,
+        "confusion_matrix": {
+          "tn": 1246,
+          "fp": 306,
+          "fn": 173,
+          "tp": 388
+        },
+        "roc_auc": 0.8296270007534411
+      }
+    },
+    "random_forest": {
+      "threshold": 0.35,
+      "test_at_0_5": {
+        "accuracy": 0.7974443918599148,
+        "precision": 0.6494382022471911,
+        "recall": 0.5151515151515151,
+        "f1": 0.5745526838966203,
+        "confusion_matrix": {
+          "tn": 1396,
+          "fp": 156,
+          "fn": 272,
+          "tp": 289
+        },
+        "roc_auc": 0.8411474125732767
+      },
+      "test_at_threshold": {
+        "accuracy": 0.7799337434926644,
+        "precision": 0.5681818181818182,
+        "recall": 0.7130124777183601,
+        "f1": 0.6324110671936759,
+        "confusion_matrix": {
+          "tn": 1248,
+          "fp": 304,
+          "fn": 161,
+          "tp": 400
+        },
+        "roc_auc": 0.8411474125732767
+      }
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "scikit_learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "numpy": "2.5.3",
+    "generated_at": "2026-12-18T13:29:13+00:00"
+  }
+}

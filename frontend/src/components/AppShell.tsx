@@ -11,6 +11,7 @@ import { StateLabel } from "./UI";
 const navigation = [
   { name: "Overview", path: "/", icon: LayoutDashboard },
   { name: "Datasets", path: "/datasets", icon: Database },
+  { name: "Data Quality", path: "/data-quality", icon: Activity },
   { name: "Training Studio", path: "/training", icon: BrainCircuit },
   { name: "Model Comparison", path: "/comparison", icon: ChartNoAxesCombined },
   { name: "Prediction Lab", path: "/predictions", icon: ScanLine },
@@ -85,7 +86,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="sidebar-footer">
             <span className="avatar-mark">TG</span>
-            <div><strong>Team workspace</strong><small>Foundation phase</small></div>
+            <div><strong>Team workspace</strong><small>Analytics workspace</small></div>
             <CircleHelp size={17} className="muted-icon" aria-hidden="true"/>
           </div>
         </div>
@@ -118,7 +119,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         <footer className="main-footer">
           <span>© TelecomGuard AI · University ML Project</span>
-          <span>Frontend foundation <span className="footer-divider">·</span> Model execution not yet enabled</span>
+          <span>Data quality <span className="footer-divider">·</span> Model evaluation</span>
         </footer>
       </div>
     </div>
